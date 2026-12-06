@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Path of Exile 2 | クラス＆戦い方診断 (1.0対応)</title>
+  <style>
+    :root {
+      --bg-deep: #090a0f;
+      --bg-surface: #12141d;
+      --bg-card: #181b26;
+      --bg-card-hover: #202433;
+      --border-subtle: rgba(201, 165, 92, 0.22);
+      --border-strong: rgba(201, 165, 92, 0.55);
+      --gold: #d4af61;
+      --gold-bright: #f3d48b;
+      --gold-dim: #8a6f36;
+      --crimson: #b83232;
+      --crimson-glow: rgba(184, 50, 50, 0.35);
+      --emerald: #2e8b67;
+      --azurite: #3876bf;
+      --shadow-purple: #7a49a5;
+      --text-main: #eceae4;
+      --text-muted: #9da3b4;
+      --text-dim: #686f82;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(212, 175, 97, 0.08), transparent 38%),
+        radial-gradient(circle at 82% 18%, rgba(184, 50, 50, 0.09), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(56, 118, 191, 0.08), transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ヘッダー */
+    header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(9, 10, 15, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2b2212, #151722);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(212, 175, 97, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--gold);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 97, 0.22), rgba(212, 175, 97, 0.08));
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    /* メインコンテナ */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.35s ease forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* イントロ画面 */
+    .hero-card {
+      background: linear-gradient(160deg, #161925 0%, #0f1119 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 97, 0.14), transparent 60%);
+      pointer-events: none;
+    }
+
+    .badge-10 {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(184, 50, 50, 0.2);
+      border: 1px solid rgba(224, 92, 92, 0.45);
+      color: #f5b3b3;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-desc {
+      max-width: 660px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 0 auto 32px;
+      max-width: 780px;
+      text-align: left;
+    }
+
+    .highlight-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .highlight-box strong {
+      display: block;
+      color: var(--gold);
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .highlight-box span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c99e48 0%, #8f6b24 100%);
+      color: #0b0c10;
+      font-weight: 800;
+      font-size: 1.02rem;
+      padding: 14px 34px;
+      border: 1px solid var(--gold-bright);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      box-shadow: 0 6px 24px rgba(212, 175, 97, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 30px rgba(212, 175, 97, 0.45);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* クイズ画面 */
+    .quiz-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .progress-step {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #0b0d13;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 26px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-category {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .question-title {
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .question-hint {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .option-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .option-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateX(3px);
+    }
+
+    .option-card.selected {
+      background: linear-gradient(135deg, rgba(212, 175, 97, 0.16), rgba(184, 50, 50, 0.1));
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 1px rgba(243, 212, 139, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .option-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .option-card.selected .option-icon {
+      border-color: var(--gold);
+      background: rgba(212, 175, 97, 0.18);
+    }
+
+    .option-body {
+      flex: 1;
+    }
+
+    .option-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .option-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 18px;
+    }
+
+    /* 結果画面 */
+    .result-banner {
+      background: linear-gradient(155deg, #191d2b 0%, #10121a 100%);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .rank-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(212, 175, 97, 0.25), rgba(184, 50, 50, 0.2));
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .result-header-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .result-header-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .class-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .class-en {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .class-jp {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .attr-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+    }
+
+    .pill.str { border-color: rgba(214, 75, 75, 0.5); color: #f29b9b; }
+    .pill.dex { border-color: rgba(65, 184, 131, 0.5); color: #8ee3bc; }
+    .pill.int { border-color: rgba(82, 148, 226, 0.5); color: #9cc6f7; }
+    .pill.new10 { background: rgba(184, 50, 50, 0.25); border-color: #e06c6c; color: #ffd1d1; }
+
+    .result-summary {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+
+    .asc-section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .asc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .asc-card {
+      background: rgba(10, 12, 18, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .asc-name {
+      font-weight: 700;
+      color: var(--gold-bright);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .asc-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .tactics-box {
+      background: rgba(212, 175, 97, 0.07);
+      border-left: 3px solid var(--gold);
+      padding: 12px 15px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.87rem;
+      color: var(--text-main);
+    }
+
+    .tactics-box strong {
+      color: var(--gold-bright);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .match-reasons-box {
+      background: rgba(56, 118, 191, 0.08);
+      border: 1px solid rgba(56, 118, 191, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .match-reasons-box strong {
+      color: #9cc6f7;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+    }
+
+    .match-reasons-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-main);
+    }
+
+    .match-reasons-list li::before {
+      content: "✦ ";
+      color: var(--gold);
+    }
+
+    /* パラメータ＆レーダーボックス */
+    .stats-panel {
+      background: rgba(11, 13, 19, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .stats-panel-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .stat-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .stat-row-label {
+      color: var(--text-muted);
+    }
+
+    .stat-row-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-row-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+      border-radius: 999px;
+    }
+
+    .stat-row-val {
+      text-align: right;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    /* 次点候補カード */
+    .runner-up-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+    }
+
+    .runner-up-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .runner-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .runner-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      background: var(--bg-card);
+    }
+
+    .runner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .runner-rank {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(212, 175, 97, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .runner-match {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .runner-name {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .runner-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .runner-link {
+      font-size: 0.8rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    /* アクションバー */
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    /* 全10クラス図鑑ビュー */
+    .compendium-header {
+      margin-bottom: 20px;
+    }
+
+    .compendium-header h2 {
+      font-size: 1.45rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .compendium-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip.active, .filter-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(212, 175, 97, 0.14);
+    }
+
+    .compendium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .comp-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .comp-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .comp-card h3 {
+      font-size: 1.2rem;
+      color: var(--gold-bright);
+      margin-bottom: 2px;
+    }
+
+    .comp-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .comp-text {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .comp-asc-list {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .comp-asc-list strong {
+      color: var(--gold);
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c2130;
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15.5 8.5L22 12L15.5 15.5L12 22L8.5 15.5L2 12L8.5 8.5L12 2Z" stroke="#f3d48b" stroke-width="1.6" fill="rgba(212,175,97,0.18)"/>
+            <circle cx="12" cy="12" r="3" fill="#b83232"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Path of Exile 2 クラス診断</div>
+          <div class="brand-sub">1.0 Conquerors of Wraeclast / 全10クラス対応</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="メインナビゲーション">
+        <button class="nav-btn active" data-tab="diagnostic">診断テスト</button>
+        <button class="nav-btn" data-tab="compendium">全10クラス図鑑</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. イントロ画面 -->
+    <section id="viewIntro" class="view-section active">
+      <div class="hero-card">
+        <div class="badge-10">PATCH 1.0 • DUELIST &amp; SHADOW 収録</div>
+        <h1 class="hero-title">レイクラストで生き残る、<br>あなたの「戦い方」を導き出す</h1>
+        <p class="hero-desc">
+          Path of Exile 2 Wiki と PoE2DB の最新クラス・アセンダンシーデータをもとに、全6問の質問からあなたの理想の戦闘スタイルと最適なクラス・アセンダンシー候補を診断します。
+        </p>
+
+        <div class="hero-highlights">
+          <div class="highlight-box">
+            <strong>全10クラス＆アセンダンシー網羅</strong>
+            <span>Warriorから1.0追加のDuelist（スタンス・剣）・Shadow（ステルス・トラップ）まで完全対応。</span>
+          </div>
+          <div class="highlight-box">
+            <strong>プレイスタイル適性分析</strong>
+            <span>近接力・機動力・魔法・戦術度・耐久力の5軸レーダーチャートで特性を可視化。</span>
+          </div>
+          <div class="highlight-box">
+            <strong>次点候補＆詳細比較</strong>
+            <span>第1位だけでなく第2位・第3位の候補や立ち回りのコツまでまとめて提案。</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="startQuizBtn">診断をはじめる（全6問）</button>
+      </div>
+    </section>
+
+    <!-- 2. クイズ画面 -->
+    <section id="viewQuiz" class="view-section">
+      <div class="quiz-shell">
+        <div class="progress-header">
+          <span class="progress-step" id="progressStepText">QUESTION 1 / 6</span>
+          <span id="progressPercentText">0% 完了</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-category" id="questionCategory">COMBAT DISTANCE</div>
+        <h2 class="question-title" id="questionTitle">質問タイトル</h2>
+        <p class="question-hint" id="questionHint">最も直感に合うプレイスタイルを1つ選んでください。</p>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="quiz-footer">
+          <button class="btn-secondary" id="prevQuestionBtn">← 前の質問へ</button>
+          <button class="btn-secondary" id="resetQuizBtn">最初からやり直す</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 診断結果画面 -->
+    <section id="viewResult" class="view-section">
+      <div class="result-banner" id="primaryResultCard"></div>
+
+      <h3 class="runner-up-title">次点のおすすめクラス（クリックで詳細比較）</h3>
+      <div class="runner-up-grid" id="runnerUpGrid"></div>
+
+      <div class="result-actions">
+        <button class="btn-primary" id="copyResultBtn">診断結果をコピーして共有</button>
+        <button class="btn-secondary" id="retakeBtn">もう一度診断する</button>
+        <button class="btn-secondary" id="openCompendiumFromResultBtn">全10クラス図鑑を見る</button>
+      </div>
+    </section>
+
+    <!-- 4. 全10クラス図鑑画面 -->
+    <section id="viewCompendium" class="view-section">
+      <div class="compendium-header">
+        <h2>Path of Exile 2 全10クラス＆アセンダンシー図鑑</h2>
+        <p>PoE2DB / Wiki 掲載情報に基づく各クラスの属性・主力武器・代表アセンダンシー一覧です。</p>
+      </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-chip active" data-filter="all">すべて (10)</button>
+        <button class="filter-chip" data-filter="str">筋力 (STR) 系</button>
+        <button class="filter-chip" data-filter="dex">器用さ (DEX) 系</button>
+        <button class="filter-chip" data-filter="int">知性 (INT) 系</button>
+        <button class="filter-chip" data-filter="new10">1.0 新追加クラス</button>
+      </div>
+
+      <div class="compendium-grid" id="compendiumGrid"></div>
+    </section>
+  </main>
+
+  <!-- 詳細比較モーダル -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalClassTitle">
+    <div class="modal-dialog">
+      <button class="modal-close" id="closeModalBtn" aria-label="閉じる">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- コピー完了トースト -->
+  <div class="toast" id="toast">診断結果をクリップボードにコピーしました</div>
+
+  <script>
+    /**
+     * Path of Exile 2 全10クラスデータベース
+     * PoE2 Wiki & PoE2DB（1.0 Conquerors of Wraeclast 含む）準拠
+     */
+    const CLASSES = {
+      warrior: {
+        id: "warrior",
+        en: "Warrior",
+        jp: "ウォーリアー",
+        attrs: ["筋力 (STR)"],
+        attrTags: ["str"],
+        isNew10: false,
+        weapons: "メイス・両手武器・盾",
+        tagline: "大地を砕く重撃と鉄壁のアーマーで前線を押し上げる重戦士",
+        summary: "圧倒的な一撃の重さとスタン性能、ウォークライやトーテムを駆使して敵陣のど真ん中で戦う王道のパワーファイター。アーマーとブロックによる正面からの受けの強さが光ります。",
+        ascendancies: [
+          { name: "Titan", desc: "スラム系スキルやヘビースタン性能、物理火力を極限まで高める重撃特化。" },
+          { name: "Warbringer", desc: "ウォークライやトーテム連携、アーマー破壊で戦場を制圧する戦場の指揮官。" },
+          { name: "Smith of Kitava", desc: "武具や鍛冶の恩恵を活かし、攻防のベーススペックを底上げする重装型。" }
+        ],
+        tactics: "ウォークライで自己強化しつつ、敵の体勢を崩してスラムで一掃。ボス戦ではスタン蓄積からの大技コンボが強力です。",
+        tags: ["重撃スラム", "ウォークライ", "アーマー＆盾", "スタン制圧"],
+        stats: { melee: 98, range: 15, magic: 20, tactic: 45, defense: 96 }
+      },
+      duelist: {
+        id: "duelist",
+        en: "Duelist",
+        jp: "デュエリスト",
+        attrs: ["筋力 (STR)", "器用さ (DEX)"],
+        attrTags: ["str", "dex"],
+        isNew10: true,
+        weapons: "片手剣・両手剣・二刀流・盾",
+        tagline: "スタンス切替とパリィで戦況を支配する華麗なる剣術の達人",
+        summary: "1.0『Conquerors of Wraeclast』で登場する剣術のスペシャリスト。Ready / Sand / Blood のスタンス切り替えとパリィを軸に、範囲制圧と単体出血火力を自在に使い分けます。",
+        ascendancies: [
+          { name: "Knight", desc: "装備を持たせられる従者（Squire）の召喚や騎士道的な攻防連携を操る。" },
+          { name: "Master-at-Arms", desc: "あらゆる剣技とスタンス・武器熟練を極めるテクニカルな武術の達人。" }
+        ],
+        tactics: "Sand Stanceの広範囲攻撃（Sand Disksや広範囲Cyclone）で雑魚を薙ぎ払い、ボス戦ではBlood Stanceとパリィを絡めて出血・高密度ダメージを叩き込みます。",
+        tags: ["剣スキル", "スタンス切替", "パリィ反撃", "出血＆連撃"],
+        stats: { melee: 94, range: 35, magic: 25, tactic: 82, defense: 80 }
+      },
+      shadow: {
+        id: "shadow",
+        en: "Shadow",
+        jp: "シャドウ",
+        attrs: ["器用さ (DEX)", "知性 (INT)"],
+        attrTags: ["dex", "int"],
+        isNew10: true,
+        weapons: "短剣 (Daggers)・トラップ (Traps)",
+        tagline: "ステルスと設置順トラップ、闇の分身で獲物を仕留める暗殺者",
+        summary: "1.0『Conquerors of Wraeclast』で参戦する奇襲・仕掛け型のクラス。ステルスによる隠密接近、設置順に起爆し連鎖するトラップ、分身（Shades）と闇（Darkness）で敵を翻弄します。",
+        ascendancies: [
+          { name: "Assassin", desc: "気づかれる前に致命傷を与えるステルス奇襲・クリティカル暗殺特化。" },
+          { name: "Infiltrator", desc: "トラップ連鎖・クールダウン制御・Shadesによる戦術的撹乱のエキスパート。" }
+        ],
+        tactics: "ステルスで有利な位置を取り、設置順を計算した複数トラップの連鎖コンボで一網打尽に。危険時はShadesやダッシュで離脱しクールダウンをリセットします。",
+        tags: ["ステルス奇襲", "トラップ連鎖", "短剣ダッシュ", "Shades＆闇"],
+        stats: { melee: 74, range: 68, magic: 62, tactic: 98, defense: 58 }
+      },
+      ranger: {
+        id: "ranger",
+        en: "Ranger",
+        jp: "レンジャー",
+        attrs: ["器用さ (DEX)"],
+        attrTags: ["dex"],
+        isNew10: false,
+        weapons: "弓 (Bows)・矢筒",
+        tagline: "圧倒的な機動力と投射物の雨で敵を寄せ付けない高速射手",
+        summary: "移動しながらの射撃と高い回避力で戦場を駆け抜ける純粋な遠距離アタッカー。矢の分裂・連鎖や毒・フラスコシナジーにより、快適なマップ周回速度を誇ります。",
+        ascendancies: [
+          { name: "Deadeye", desc: "追加投射物・連鎖・遠距離クリティカル・高速移動を極める純粋な弓使い。" },
+          { name: "Pathfinder", desc: "毒の拡散やフラスコ運用、状態異常・機動バフに優れたサバイバー。" }
+        ],
+        tactics: "常に敵との距離を保ちつつ、移動射撃と回避ロールで攻撃をいなして一方的に射抜きます。",
+        tags: ["高速弓射撃", "高い機動力", "投射物連鎖", "毒＆フラスコ"],
+        stats: { melee: 20, range: 98, magic: 35, tactic: 60, defense: 55 }
+      },
+      huntress: {
+        id: "huntress",
+        en: "Huntress",
+        jp: "ハントレス",
+        attrs: ["器用さ (DEX)"],
+        attrTags: ["dex"],
+        isNew10: false,
+        weapons: "槍 (Spears)・バックラー",
+        tagline: "近接と投擲を織り交ぜ、精霊獣と共に戦う敏捷な狩人",
+        summary: "槍による踏み込み突きと槍投げをシームレスに切り替え、敵の弱点を突くハイブリッド戦士。精霊獣コンパニオンや指輪強化など独自のビルド拡張性も魅力です。",
+        ascendancies: [
+          { name: "Amazon", desc: "高い命中力をクリティカルへ変換し、弱点露呈から大ダメージを狙う精鋭。" },
+          { name: "Spirit Walker", desc: "精霊獣コンパニオンとの連携や自然の力を借りて戦う狩人。" },
+          { name: "Ritualist", desc: "追加の指輪スロットや儀式的な強化で装備自由度を広げる変則型。" }
+        ],
+        tactics: "遠距離から槍投擲で牽制しつつ、好機を見極めて急接近の連続突きへ繋ぐ緩急ある立ち回りが得意です。",
+        tags: ["槍の近接＆投擲", "弱点クリティカル", "精霊コンパニオン", "装備拡張"],
+        stats: { melee: 76, range: 78, magic: 40, tactic: 75, defense: 64 }
+      },
+      mercenary: {
+        id: "mercenary",
+        en: "Mercenary",
+        jp: "マーセナリー",
+        attrs: ["筋力 (STR)", "器用さ (DEX)"],
+        attrTags: ["str", "dex"],
+        isNew10: false,
+        weapons: "クロスボウ (Crossbows)・グレネード",
+        tagline: "弾薬切替とグレネード、戦術バナーで戦場を制圧する傭兵",
+        summary: "ショットガン風の散弾、連射ボルト、属性弾など弾薬を切り替えながら戦うシューター感覚のクラス。グレネードによる範囲爆破やジェム・能力値スケーリングの奥深さも特徴。",
+        ascendancies: [
+          { name: "Tactician", desc: "バナー設置やピン留め（足止め）で戦場をコントロールする戦術家。" },
+          { name: "Witchhunter", desc: "魔術師・キャスター狩りに特化し、敵のバリアを砕き爆散させる賞金稼ぎ。" },
+          { name: "Gemling Legionnaire", desc: "スキルジェム枠や能力値ボーナスを極限まで伸ばすビルド構築の鬼。" }
+        ],
+        tactics: "グレネードで敵の足止めや装甲破壊を行い、状況に応じた弾薬装填クロスボウで一気に仕留めます。",
+        tags: ["クロスボウ弾薬切替", "グレネード爆破", "戦術コントロール", "ジェム自由度"],
+        stats: { melee: 35, range: 92, magic: 42, tactic: 88, defense: 72 }
+      },
+      witch: {
+        id: "witch",
+        en: "Witch",
+        jp: "ウィッチ",
+        attrs: ["知性 (INT)"],
+        attrTags: ["int"],
+        isNew10: false,
+        weapons: "ワンド・セプター・スタッフ・フォーカス",
+        tagline: "死霊の軍勢と呪い、血と炎の禁忌を操る闇の魔術師",
+        summary: "アンデッドミニオンの召喚指揮から、ライフを代償にする血魔法、混沌・呪い、悪魔変身まで幅広いダークファンタジーの王道キャスターです。",
+        ascendancies: [
+          { name: "Infernalist", desc: "ヘルハウンド召喚やインファーナルフレイム、悪魔形態で燃やし尽くす炎の契約者。" },
+          { name: "Blood Mage", desc: "ライフをコストと火力源に変換し、クリティカルと生命吸収で戦う血の魔導師。" },
+          { name: "Lich / Abyssal Lich", desc: "混沌ダメージ・呪い・アンデッド支配を極める不死の魔術師。" }
+        ],
+        tactics: "ミニオンや呪いで敵の足を止めつつ、後方から安全に継続ダメージや高火力スペルを浴びせます。",
+        tags: ["ミニオン召喚", "呪い＆混沌", "血魔法・悪魔変身", "エナジーシールド"],
+        stats: { melee: 18, range: 82, magic: 98, tactic: 84, defense: 68 }
+      },
+      sorceress: {
+        id: "sorceress",
+        en: "Sorceress",
+        jp: "ソーサラー",
+        attrs: ["知性 (INT)"],
+        attrTags: ["int"],
+        isNew10: false,
+        weapons: "スタッフ・ワンド・フォーカス",
+        tagline: "火・氷・雷の元素嵐と時間操作で戦場を支配する正統派魔導士",
+        summary: "凍結による敵の無力化、感電による被ダメ増加、発火による大ダメージなど、複数の元素魔法を組み合わせて戦う純粋スペルキャスター。時間操作や精霊ディン召喚も選択可能。",
+        ascendancies: [
+          { name: "Stormweaver", desc: "元素状態異常の重複やアーケインサージを操り、画面全体を元素嵐に変える。" },
+          { name: "Chronomancer", desc: "時間停止・スロー・クールダウンリセットで戦況を巻き戻す時の魔導師。" },
+          { name: "Disciple of Varashta", desc: "古代の精霊ディン（Djinn）を召喚・指揮して戦う砂漠の秘術師。" }
+        ],
+        tactics: "氷魔法で敵を凍結・足止めし、雷や火の連携スペルで一気に殲滅。ピンチは時間操作やブリンクで回避します。",
+        tags: ["火・氷・雷の元素連携", "凍結＆感電", "時間操作", "純スペル火力"],
+        stats: { melee: 15, range: 90, magic: 100, tactic: 78, defense: 60 }
+      },
+      monk: {
+        id: "monk",
+        en: "Monk",
+        jp: "モンク",
+        attrs: ["器用さ (DEX)", "知性 (INT)"],
+        attrTags: ["dex", "int"],
+        isNew10: false,
+        weapons: "クォータースタッフ (Quarterstaves)",
+        tagline: "疾風の体術に元素と闇を纏わせるスタイリッシュ近接格闘家",
+        summary: "クォータースタッフによる高速連撃とダッシュ、元素チャージの解放、さらには闇（Darkness）と混沌を扱うテクニカルな近接ファイター。手数の多さと爽快感が抜群です。",
+        ascendancies: [
+          { name: "Invoker", desc: "氷と雷の元素を身に纏い、クリティカルから元素の衝撃波を放つ求道者。" },
+          { name: "Acolyte of Chayula", desc: "スピリットの代わりに闇（Darkness）リソースと混沌ダメージを操る異端の修道士。" },
+          { name: "Martial Artist", desc: "純粋な体術・連撃コンボと機動力を極限まで研ぎ澄ます武闘家。" }
+        ],
+        tactics: "素早いステップで敵の攻撃をかわしながら連撃でチャージを溜め、元素解放やカオスバーストで一気に畳み掛けます。",
+        tags: ["高速連撃コンボ", "クォータースタッフ", "元素＆闇リソース", "高機動近接"],
+        stats: { melee: 92, range: 42, magic: 72, tactic: 76, defense: 66 }
+      },
+      druid: {
+        id: "druid",
+        en: "Druid",
+        jp: "ドルイド",
+        attrs: ["筋力 (STR)", "知性 (INT)"],
+        attrTags: ["str", "int"],
+        isNew10: false,
+        weapons: "スタッフ・タリスマン・メイス",
+        tagline: "獣への変身と大自然の怒り（レイジ）を融合させるハイブリッド戦士",
+        summary: "人間形態での自然・雷・火山魔法と、クマやオオカミなどの獣形態による肉弾戦をシームレスに切り替えられる万能クラス。レイジ（怒り）管理と重厚な範囲制圧が持ち味です。",
+        ascendancies: [
+          { name: "Shaman", desc: "レイジ（怒り）と自然の精霊・元素の奔流を操り、変身と魔法を融合させる。" },
+          { name: "Oracle", desc: "自然の予兆や運命の導きにより、防御と支援・神秘の力を引き出す賢者。" }
+        ],
+        tactics: "遠距離から自然魔法で大地を荒らし、レイジが溜まったら獣へ変身して敵陣へ突撃し粉砕します。",
+        tags: ["獣への変身", "自然＆元素魔法", "レイジ管理", "近接＆魔法ハイブリッド"],
+        stats: { melee: 84, range: 58, magic: 80, tactic: 70, defense: 86 }
+      }
+    };
+
+    /**
+     * 全6問の診断質問データ
+     * 各選択肢が各クラスへスコアを加算する重み付け設計
+     */
+    const QUESTIONS = [
+      {
+        category: "STEP 1 / COMBAT DISTANCE",
+        title: "理想の「戦闘距離とテンポ」はどれに近いですか？",
+        hint: "普段アクションRPGやハクスラを遊ぶとき、最もワクワクする立ち位置を選んでください。",
+        options: [
+          {
+            icon: "🪓",
+            label: "敵の懐に飛び込み、重厚な一撃で正面から叩き潰す",
+            desc: "近接密着戦・重撃スラム・獣変身など、パワーで押し切るスタイル",
+            weights: { warrior: 4, druid: 3, duelist: 2 }
+          },
+          {
+            icon: "⚔️",
+            label: "近〜中距離でパリィや高速連撃・ステップを駆使する",
+            desc: "剣技のスタンス切替、体術コンボ、槍の踏み込みなど機敏な近接戦",
+            weights: { duelist: 4, monk: 4, huntress: 3 }
+          },
+          {
+            icon: "🗡️",
+            label: "気配を消して背後を取り、罠や奇襲で一気に仕留める",
+            desc: "ステルス潜入・設置順トラップ連鎖・分身による撹乱",
+            weights: { shadow: 5, huntress: 1, monk: 1 }
+          },
+          {
+            icon: "🏹",
+            label: "常に距離を取り、高速移動しながら弾幕で制圧する",
+            desc: "弓の移動射撃やクロスボウの弾薬・グレネードによる遠距離戦",
+            weights: { ranger: 4, mercenary: 4, huntress: 2 }
+          },
+          {
+            icon: "🔮",
+            label: "後方から元素魔法や呪い・ミニオンの軍勢で戦場を支配する",
+            desc: "火氷雷のスペル連携、時間停止、アンデッドや精霊の指揮",
+            weights: { sorceress: 4, witch: 4, druid: 2 }
+          }
+        ]
+      },
+      {
+        category: "STEP 2 / DAMAGE & MECHANICS",
+        title: "どの「ダメージ源・ギミック」に最も魅力を感じますか？",
+        hint: "敵を倒すときの気持ちよさや、ビルドの核にしたい要素を選んでください。",
+        options: [
+          {
+            icon: "💥",
+            label: "純粋な物理火力・スタン・アーマー破壊・出血",
+            desc: "敵の体勢を崩して叩き伏せる、あるいは出血でじわじわ削り切る",
+            weights: { warrior: 4, duelist: 4, mercenary: 2 }
+          },
+          {
+            icon: "⚡",
+            label: "火・氷・雷の元素状態異常とクリティカル爆発",
+            desc: "凍結で動きを止め、感電や発火・会心の一撃で画面を一掃する",
+            weights: { sorceress: 4, monk: 3, ranger: 3, huntress: 2 }
+          },
+          {
+            icon: "☠️",
+            label: "毒・混沌（カオス）・呪いによる侵食ダメージ",
+            desc: "耐性を貫通する混沌ダメージや、毒の拡散・呪いデバフで制圧する",
+            weights: { witch: 3, shadow: 3, ranger: 3, monk: 2 }
+          },
+          {
+            icon: "🐺",
+            label: "ミニオン・精霊獣・従者（Squire）との共闘",
+            desc: "死霊の軍勢、砂漠の精霊ディン、精霊獣、装備を持つ従者など仲間と戦う",
+            weights: { witch: 4, huntress: 3, sorceress: 2, duelist: 2 }
+          },
+          {
+            icon: "🔄",
+            label: "スタンス切替・変身・弾薬切替などのモードチェンジ",
+            desc: "状況に応じて構え・獣形態・弾薬・トラップ順を切り替えるテクニカルさ",
+            weights: { duelist: 3, druid: 4, mercenary: 3, shadow: 3 }
+          }
+        ]
+      },
+      {
+        category: "STEP 3 / DEFENSE STYLE",
+        title: "攻撃から身を守る「理想の防御スタイル」は？",
+        hint: "強敵やボスの猛攻をどう捌きたいかで選んでみましょう。",
+        options: [
+          {
+            icon: "🛡️",
+            label: "分厚いアーマー・盾ブロック・高いライフで正面から耐える",
+            desc: "多少の被弾はものともせず、回復や耐久力で殴り勝つ",
+            weights: { warrior: 5, druid: 3, duelist: 2 }
+          },
+          {
+            icon: "💨",
+            label: "高い回避力・移動速度・パリィでそもそも攻撃を貰わない",
+            desc: "機動力とタイミングの良い受け流しで華麗にかわす",
+            weights: { ranger: 4, duelist: 3, huntress: 3, monk: 3 }
+          },
+          {
+            icon: "🌑",
+            label: "ステルス・分身・時間操作・凍結など特殊ギミックで無力化する",
+            desc: "敵に認識させない、時間を止める、凍らせて行動不能にする",
+            weights: { shadow: 4, sorceress: 4, monk: 2 }
+          },
+          {
+            icon: "💠",
+            label: "分厚いエナジーシールド（ES）とミニオン・血の魔力で受け切る",
+            desc: "魔法障壁やライフ吸収、召喚した仲間を盾にして安全圏から戦う",
+            weights: { witch: 5, sorceress: 3, shadow: 1 }
+          }
+        ]
+      },
+      {
+        category: "STEP 4 / CONTROL & PACING",
+        title: "普段のアクション操作で好みの「手触り」は？",
+        hint: "ボタン操作の忙しさや、戦闘のリズムの好みを教えてください。",
+        options: [
+          {
+            icon: "🎯",
+            label: "シンプルで直感的。主力スキルを軸に気持ちよく周回したい",
+            desc: "複雑な管理よりも、爽快感と分かりやすい強さを重視",
+            weights: { warrior: 3, ranger: 4, sorceress: 2 }
+          },
+          {
+            icon: "⚡",
+            label: "ダッシュ・連撃・キャンセルを駆使するスピード＆コンボ重視",
+            desc: "指が忙しいほど燃える！スタイリッシュに戦場を駆け巡りたい",
+            weights: { monk: 4, duelist: 3, huntress: 3, shadow: 2 }
+          },
+          {
+            icon: "💣",
+            label: "罠の設置順・グレネード・呪いなど「仕込みと連携」でハメたい",
+            desc: "事前のセットアップや位置取りが噛み合った瞬間の爆発力が好き",
+            weights: { shadow: 4, mercenary: 4, witch: 3 }
+          },
+          {
+            icon: "🌗",
+            label: "近接と遠距離・魔法を状況で使い分ける万能ハイブリッド型",
+            desc: "1つの距離に縛られず、変身や投擲・弾薬切替で柔軟に対応したい",
+            weights: { druid: 4, huntress: 3, mercenary: 3, duelist: 2 }
+          }
+        ]
+      },
+      {
+        category: "STEP 5 / SIGNATURE WEAPON & GEAR",
+        title: "最も手に馴染む「主力武器・装備のタイプ」はどれですか？",
+        hint: "実際にキャラクターに握らせたい武器や戦闘装具のイメージで選んでください。",
+        options: [
+          {
+            icon: "🔨",
+            label: "両手鈍器（メイス）・大盾・重装鎧（圧倒的パワーと粉砕）",
+            desc: "重い一撃で地面ごと敵を吹き飛ばし、鉄壁の鎧で受け止める装備",
+            weights: { warrior: 6, druid: 1 }
+          },
+          {
+            icon: "⚔️",
+            label: "片手剣・両手剣・バックラー（剣技とパリィ・構え）",
+            desc: "鋭い斬撃、二刀流、盾受け流しなど王道のソードマン装備",
+            weights: { duelist: 6, huntress: 1 }
+          },
+          {
+            icon: "🏹",
+            label: "弓・槍・軽装（矢の雨や鋭い刺突・高い機動力）",
+            desc: "風のように駆けながら矢を放ち、あるいは槍で間合いを制する狩人装備",
+            weights: { ranger: 5, huntress: 5 }
+          },
+          {
+            icon: "🔫",
+            label: "クロスボウ・グレネード・戦術旗（弾薬切替と重火器）",
+            desc: "状況に応じてボルト装填や爆薬・バナーを使い分ける傭兵装備",
+            weights: { mercenary: 6, ranger: 1 }
+          },
+          {
+            icon: "🗡️",
+            label: "短剣・トラップ・隠密装具（暗器と罠の連鎖）",
+            desc: "素早い短剣の踏み込みと、仕掛け罠を組み合わせる暗殺者装備",
+            weights: { shadow: 6, monk: 1 }
+          },
+          {
+            icon: "🪄",
+            label: "ワンド・スタッフ・セプター・自然のタリスマン（魔導具・召喚・変身）",
+            desc: "魔力の増幅、死霊の指揮、獣への変身、体術の棍などを扱う神秘の装備",
+            weights: { witch: 4, sorceress: 4, druid: 4, monk: 4 }
+          }
+        ]
+      },
+      {
+        category: "STEP 6 / TRUMP CARD MECHANIC",
+        title: "戦闘を決定づける「切り札メカニクス」として使いたいのは？",
+        hint: "戦況を一気にひっくり返す、あなただけの決め手を選んでください。",
+        options: [
+          {
+            icon: "⚔️",
+            label: "スタンス切替（Sand / Blood）とパリィ反撃で流れを支配する",
+            desc: "広範囲制圧の砂と単体出血の血を切り替え、敵の攻撃を弾いてカウンターを決める",
+            weights: { duelist: 6, warrior: 3 }
+          },
+          {
+            icon: "🥷",
+            label: "ステルス潜伏・Shades（分身）・設置順トラップ連鎖で奇襲する",
+            desc: "気配を消して背後を取り、計算された順番で起爆するトラップと分身で一掃する",
+            weights: { shadow: 6, ranger: 2 }
+          },
+          {
+            icon: "🐻",
+            label: "獣への変身（Shapeshift）・精霊コンパニオン・自然の怒り（Rage）を解放する",
+            desc: "クマやオオカミへの変身、あるいは精霊獣と共に野生のパワーを爆発させる",
+            weights: { druid: 6, huntress: 5 }
+          },
+          {
+            icon: "🌀",
+            label: "気功コンボ・元素の奔流・時間操作（Chronomancy）で制圧する",
+            desc: "元素を纏う高速連撃や、時間停止・クールダウンリセットで一方的に攻め立てる",
+            weights: { monk: 6, sorceress: 6 }
+          },
+          {
+            icon: "🕯️",
+            label: "ミニオン軍団・呪い・血の代償・タクティカルバナーで戦場を管理する",
+            desc: "召喚の軍勢や呪い、バナーによる戦場バフで盤面そのものを完全にコントロールする",
+            weights: { witch: 6, mercenary: 5 }
+          }
+        ]
+      }
+    ];
+
+    // アプリ状態
+    let currentStep = 0;
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let currentRankedClasses = [];
+
+    // DOM参照
+    const viewIntro = document.getElementById("viewIntro");
+    const viewQuiz = document.getElementById("viewQuiz");
+    const viewResult = document.getElementById("viewResult");
+    const viewCompendium = document.getElementById("viewCompendium");
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const startQuizBtn = document.getElementById("startQuizBtn");
+    const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+    const resetQuizBtn = document.getElementById("resetQuizBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+    const copyResultBtn = document.getElementById("copyResultBtn");
+    const openCompendiumFromResultBtn = document.getElementById("openCompendiumFromResultBtn");
+    const brandHome = document.getElementById("brandHome");
+
+    const progressStepText = document.getElementById("progressStepText");
+    const progressPercentText = document.getElementById("progressPercentText");
+    const progressFill = document.getElementById("progressFill");
+    const questionCategory = document.getElementById("questionCategory");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionHint = document.getElementById("questionHint");
+    const optionsGrid = document.getElementById("optionsGrid");
+
+    const primaryResultCard = document.getElementById("primaryResultCard");
+    const runnerUpGrid = document.getElementById("runnerUpGrid");
+    const compendiumGrid = document.getElementById("compendiumGrid");
+    const filterBar = document.getElementById("filterBar");
+
+    const detailModal = document.getElementById("detailModal");
+    const modalBody = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const toast = document.getElementById("toast");
+
+    // 画面切り替え
+    function showView(viewId) {
+      [viewIntro, viewQuiz, viewResult, viewCompendium].forEach(el => el.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+
+      navBtns.forEach(btn => {
+        const isComp = btn.dataset.tab === "compendium";
+        if (viewId === "viewCompendium") {
+          btn.classList.toggle("active", isComp);
+        } else {
+          btn.classList.toggle("active", !isComp);
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // クイズ開始・初期化
+    function startQuiz() {
+      currentStep = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      renderQuestion();
+      showView("viewQuiz");
+    }
+
+    // 質問レンダリング
+    function renderQuestion() {
+      const q = QUESTIONS[currentStep];
+      const total = QUESTIONS.length;
+      const answeredCount = answers.filter(a => a !== null).length;
+      const percent = Math.round((currentStep / total) * 100);
+
+      progressStepText.textContent = `QUESTION ${currentStep + 1} / ${total}`;
+      progressPercentText.textContent = `${percent}% 完了`;
+      progressFill.style.width = `${percent}%`;
+
+      questionCategory.textContent = q.category;
+      questionTitle.textContent = q.title;
+      questionHint.textContent = q.hint;
+
+      prevQuestionBtn.disabled = currentStep === 0;
+
+      optionsGrid.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "option-card" + (answers[currentStep] === idx ? " selected" : "");
+        card.innerHTML = `
+          <div class="option-icon" aria-hidden="true">${opt.icon}</div>
+          <div class="option-body">
+            <div class="option-label">${opt.label}</div>
+            <div class="option-desc">${opt.desc}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => handleSelectOption(idx));
+        optionsGrid.appendChild(card);
+      });
+    }
+
+    // 選択肢クリック時の処理
+    function handleSelectOption(optionIdx) {
+      answers[currentStep] = optionIdx;
+      renderQuestion();
+
+      setTimeout(() => {
+        if (currentStep < QUESTIONS.length - 1) {
+          currentStep++;
+          renderQuestion();
+        } else {
+          progressFill.style.width = "100%";
+          progressPercentText.textContent = "100% 完了";
+          calculateAndShowResults();
+        }
+      }, 210);
+    }
+
+    // スコア計算＆結果表示
+    function calculateAndShowResults() {
+      const scores = {};
+      Object.keys(CLASSES).forEach(key => {
+        scores[key] = 0;
+      });
+
+      answers.forEach((optIdx, qIdx) => {
+        if (optIdx === null) return;
+        const weights = QUESTIONS[qIdx].options[optIdx].weights;
+        Object.entries(weights).forEach(([classId, pts]) => {
+          scores[classId] = (scores[classId] || 0) + pts;
+        });
+      });
+
+      const ranked = Object.values(CLASSES)
+        .map(cls => ({
+          ...cls,
+          score: scores[cls.id] || 0
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      const maxScore = Math.max(...ranked.map(r => r.score), 1);
+      ranked.forEach(item => {
+        // マッチ度を直感的なパーセンテージに正規化（最高を95〜99%帯に調整）
+        const ratio = item.score / maxScore;
+        item.matchRate = Math.min(99, Math.max(52, Math.round(55 + ratio * 43)));
+      });
+
+      currentRankedClasses = ranked;
+      renderResults(ranked);
+      showView("viewResult");
+    }
+
+    // 選択した回答から第1位クラスにマッチした理由を抽出
+    function getMatchReasons(classId) {
+      const reasons = [];
+      answers.forEach((optIdx, qIdx) => {
+        if (optIdx === null) return;
+        const opt = QUESTIONS[qIdx].options[optIdx];
+        const pts = opt.weights[classId] || 0;
+        if (pts >= 3) {
+          reasons.push(opt.label);
+        }
+      });
+      return reasons.slice(0, 3);
+    }
+
+    // SVGレーダーチャート生成（5軸）
+    function buildRadarSvg(stats) {
+      const size = 210;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 68;
+      const labels = [
+        { key: "melee", text: "近接力" },
+        { key: "range", text: "遠距離・機動力" },
+        { key: "magic", text: "魔法・異常" },
+        { key: "tactic", text: "戦術・トリッキー" },
+        { key: "defense", text: "耐久力" }
+      ];
+
+      const getPoint = (index, ratio) => {
+        const angle = (Math.PI * 2 * index) / 5 - Math.PI / 2;
+        return {
+          x: cx + Math.cos(angle) * maxR * ratio,
+          y: cy + Math.sin(angle) * maxR * ratio
+        };
+      };
+
+      let gridPolygons = "";
+      [0.33, 0.66, 1].forEach(level => {
+        const pts = labels.map((_, i) => {
+          const p = getPoint(i, level);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(" ");
+        gridPolygons += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" />`;
+      });
+
+      let axesLines = "";
+      let labelTexts = "";
+      labels.forEach((lbl, i) => {
+        const edge = getPoint(i, 1);
+        const textPos = getPoint(i, 1.28);
+        axesLines += `<line x1="${cx}" y1="${cy}" x2="${edge.x.toFixed(1)}" y2="${edge.y.toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />`;
+        labelTexts += `<text x="${textPos.x.toFixed(1)}" y="${textPos.y.toFixed(1)}" fill="#c8cddb" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="middle">${lbl.text}</text>`;
+      });
+
+      const dataPoints = labels.map((lbl, i) => {
+        const val = (stats[lbl.key] || 50) / 100;
+        const p = getPoint(i, val);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(" ");
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="プレイスタイル適性チャート">
+          ${gridPolygons}
+          ${axesLines}
+          <polygon points="${dataPoints}" fill="rgba(212, 175, 97, 0.28)" stroke="#f3d48b" stroke-width="2" />
+          ${labelTexts}
+        </svg>
+      `;
+    }
+
+    // 属性バッジHTML生成
+    function renderAttrPills(cls) {
+      const pills = cls.attrs.map((attr, idx) => {
+        const tag = cls.attrTags[idx] || "";
+        return `<span class="pill ${tag}">${attr}</span>`;
+      });
+      pills.push(`<span class="pill">主力武器: ${cls.weapons}</span>`);
+      if (cls.isNew10) {
+        pills.push(`<span class="pill new10">1.0 新追加クラス</span>`);
+      }
+      return pills.join("");
+    }
+
+    // 結果画面の描画
+    function renderResults(ranked) {
+      const top = ranked[0];
+      const runners = ranked.slice(1, 3);
+      const matchReasons = getMatchReasons(top.id);
+
+      primaryResultCard.innerHTML = `
+        <div class="rank-label">★ 第1位 おすすめクラス • シンクロ率 ${top.matchRate}%</div>
+        <div class="result-header-grid">
+          <div>
+            <div class="class-name-row">
+              <h2 class="class-en">${top.en}</h2>
+              <span class="class-jp">${top.jp}</span>
+            </div>
+            <div style="color: var(--gold); font-weight: 700; font-size: 0.94rem;">${top.tagline}</div>
+            <div class="attr-pills">${renderAttrPills(top)}</div>
+            <p class="result-summary">${top.summary}</p>
+
+            ${matchReasons.length > 0 ? `
+              <div class="match-reasons-box">
+                <strong>このクラスが選ばれた決め手（あなたの回答との一致ポイント）</strong>
+                <ul class="match-reasons-list">
+                  ${matchReasons.map(r => `<li>${r}</li>`).join("")}
+                </ul>
+              </div>
+            ` : ""}
+
+            <div class="asc-section-title">おすすめアセンダンシー候補（PoE2DB / Wiki準拠）</div>
+            <div class="asc-grid">
+              ${top.ascendancies.map(asc => `
+                <div class="asc-card">
+                  <div class="asc-name">${asc.name}</div>
+                  <div class="asc-desc">${asc.desc}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="tactics-box">
+              <strong>立ち回り・ビルド構築のコツ</strong>
+              ${top.tactics}
+            </div>
+          </div>
+
+          <div class="stats-panel">
+            <div class="stats-panel-title">プレイスタイル適性パラメータ</div>
+            <div class="radar-wrap">${buildRadarSvg(top.stats)}</div>
+            <div class="stat-bars">
+              <div class="stat-row">
+                <span class="stat-row-label">近接・制圧力</span>
+                <div class="stat-row-track"><div class="stat-row-fill" style="width:${top.stats.melee}%"></div></div>
+                <span class="stat-row-val">${top.stats.melee}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">遠距離・機動力</span>
+                <div class="stat-row-track"><div class="stat-row-fill" style="width:${top.stats.range}%"></div></div>
+                <span class="stat-row-val">${top.stats.range}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">魔法・状態異常</span>
+                <div class="stat-row-track"><div class="stat-row-fill" style="width:${top.stats.magic}%"></div></div>
+                <span class="stat-row-val">${top.stats.magic}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">戦術・トリッキー</span>
+                <div class="stat-row-track"><div class="stat-row-fill" style="width:${top.stats.tactic}%"></div></div>
+                <span class="stat-row-val">${top.stats.tactic}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">耐久・受け性能</span>
+                <div class="stat-row-track"><div class="stat-row-fill" style="width:${top.stats.defense}%"></div></div>
+                <span class="stat-row-val">${top.stats.defense}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      runnerUpGrid.innerHTML = runners.map((cls, index) => `
+        <div class="runner-card" data-class-id="${cls.id}" role="button" tabindex="0">
+          <div class="runner-top">
+            <span class="runner-rank">第${index + 2}位 候補</span>
+            <span class="runner-match">シンクロ率 ${cls.matchRate}%</span>
+          </div>
+          <div class="runner-name">${cls.en} <span style="font-size:0.86rem; color:var(--text-muted); font-weight:500;">(${cls.jp})</span></div>
+          <div class="runner-desc">${cls.tagline}</div>
+          <div class="runner-link">アセンダンシー・詳細を比較する →</div>
+        </div>
+      `).join("");
+
+      runnerUpGrid.querySelectorAll(".runner-card").forEach(card => {
+        card.addEventListener("click", () => openClassModal(card.dataset.classId));
+      });
+    }
+
+    // クラス詳細モーダルを開く
+    function openClassModal(classId) {
+      const cls = CLASSES[classId];
+      if (!cls) return;
+
+      modalBody.innerHTML = `
+        <div class="class-name-row">
+          <h3 class="class-en" id="modalClassTitle" style="font-size:1.75rem;">${cls.en}</h3>
+          <span class="class-jp">${cls.jp}</span>
+        </div>
+        <div style="color: var(--gold); font-weight: 700; font-size: 0.9rem;">${cls.tagline}</div>
+        <div class="attr-pills">${renderAttrPills(cls)}</div>
+        <p class="result-summary">${cls.summary}</p>
+        <div class="asc-section-title">アセンダンシー一覧</div>
+        <div class="asc-grid">
+          ${cls.ascendancies.map(asc => `
+            <div class="asc-card">
+              <div class="asc-name">${asc.name}</div>
+              <div class="asc-desc">${asc.desc}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="tactics-box">
+          <strong>立ち回り・特徴</strong>
+          ${cls.tactics}
+        </div>
+      `;
+
+      detailModal.classList.add("open");
+    }
+
+    // 全10クラス図鑑の描画
+    function renderCompendium(filter = "all") {
+      const list = Object.values(CLASSES).filter(cls => {
+        if (filter === "all") return true;
+        if (filter === "new10") return cls.isNew10;
+        return cls.attrTags.includes(filter);
+      });
+
+      compendiumGrid.innerHTML = list.map(cls => `
+        <div class="comp-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h3>${cls.en}</h3>
+              ${cls.isNew10 ? '<span class="pill new10" style="font-size:0.7rem; padding:2px 8px;">1.0 NEW</span>' : ''}
+            </div>
+            <div class="comp-sub">${cls.jp} • ${cls.attrs.join(" / ")}</div>
+            <div class="attr-pills" style="margin:8px 0 10px;">
+              <span class="pill" style="font-size:0.74rem;">${cls.weapons}</span>
+            </div>
+            <p class="comp-text">${cls.summary}</p>
+          </div>
+          <div>
+            <div class="comp-asc-list">
+              <strong>アセンダンシー:</strong> ${cls.ascendancies.map(a => a.name).join(" / ")}
+            </div>
+            <button class="btn-secondary" style="width:100%; margin-top:10px; font-size:0.82rem;" data-detail-id="${cls.id}">
+              詳細と立ち回りを見る
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      compendiumGrid.querySelectorAll("[data-detail-id]").forEach(btn => {
+        btn.addEventListener("click", () => openClassModal(btn.dataset.detailId));
+      });
+    }
+
+    // 結果コピー機能（iFrame互換フォールバック付き）
+    function copyResultText() {
+      if (!currentRankedClasses.length) return;
+      const top = currentRankedClasses[0];
+      const second = currentRankedClasses[1];
+      const third = currentRankedClasses[2];
+
+      const shareText = [
+        `【Path of Exile 2 (1.0対応) クラス＆戦い方診断】`,
+        `第1位：${top.en}（${top.jp}）［シンクロ率 ${top.matchRate}%］`,
+        `特徴：${top.tagline}`,
+        `候補アセンダンシー：${top.ascendancies.map(a => a.name).join(" / ")}`,
+        `次点候補：2位 ${second.en} / 3位 ${third.en}`
+      ].join("\n");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = shareText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("診断結果をクリップボードにコピーしました");
+      } catch (e) {
+        showToast("コピーに失敗しました");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // イベントリスナー登録
+    startQuizBtn.addEventListener("click", startQuiz);
+    retakeBtn.addEventListener("click", startQuiz);
+    resetQuizBtn.addEventListener("click", startQuiz);
+
+    prevQuestionBtn.addEventListener("click", () => {
+      if (currentStep > 0) {
+        currentStep--;
+        renderQuestion();
+      }
+    });
+
+    copyResultBtn.addEventListener("click", copyResultText);
+
+    openCompendiumFromResultBtn.addEventListener("click", () => {
+      renderCompendium("all");
+      showView("viewCompendium");
+    });
+
+    brandHome.addEventListener("click", () => showView("viewIntro"));
+
+    navBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tab === "compendium") {
+          renderCompendium("all");
+          showView("viewCompendium");
+        } else {
+          if (currentRankedClasses.length > 0 && answers.every(a => a !== null)) {
+            showView("viewResult");
+          } else {
+            showView("viewIntro");
+          }
+        }
+      });
+    });
+
+    filterBar.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        filterBar.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderCompendium(chip.dataset.filter);
+      });
+    });
+
+    closeModalBtn.addEventListener("click", () => detailModal.classList.remove("open"));
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) detailModal.classList.remove("open");
+    });
+
+    // 初期図鑑描画
+    renderCompendium("all");
+  </script>
+</body>
+</html>
